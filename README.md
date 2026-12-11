@@ -11,13 +11,16 @@ It is four small pieces:
 | **The edits** (`applyOp`, `listOps`) | Every change is a named operation (`lesson.add`, `lesson.move`, `page.set`, ...). Each checks its arguments, returns the call that undoes it, and is refused if it would add a problem. `listOps()` is the MCP's tool list. |
 | **The store and views** (`CourseStore`, `ViewRegistry`) | One storage interface for every host, progress kept apart from the course, and a registry of views (course path, lesson player, outline) and page renderers. |
 
-Page kinds are declared once (`KindRegistry`): input schema, one example, advice to the author. The JSON Schema (`courseJsonSchema`) and the reference (`kindReference`) come from those declarations. Courses and extensions are separate systems: a mod adds a kind by declaring it and registering its renderer.
+Page kinds are declared once (`KindRegistry`): input schema, one example, advice to the author. The core's own kinds are `text`, `choose-one` and `graph`. The question parts `keypad` (type an answer) and `build-from-tiles` come from `@syntax-platform/course/parts`, which has no maths library; `courseKinds()` gives all five.
+
+An author never types the answer to a keypad or tiles question. They write the maths the answer must equal, or a line with spaces and tiles, and `work` (`@syntax-platform/course/work`, the only entry that loads the maths library) works the answer out and stores it in the page as `worked`. A page that was never worked out is refused by the checker, with the command to run. The JSON Schema (`courseJsonSchema`) and the reference (`kindReference`) come from those declarations. Courses and extensions are separate systems: a mod adds a kind by declaring it and registering its renderer.
 
 ## The CLI
 
 ```sh
 npx syntax-course new slope "Slope of a Line" > slope.json
 npx syntax-course check slope.json
+npx syntax-course work slope.json               # work out every keypad and tiles page
 npx syntax-course apply slope.json edits.json   # a JSON list of {"op", "args"}
 npx syntax-course ops | schema | kinds
 ```

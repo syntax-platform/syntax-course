@@ -1,15 +1,35 @@
 {
   "name": "@syntax-platform/course",
   "version": "0.1.0",
-  "description": "The Syntax course core: the course document, its checker, the checked edits, the store and the view registry. Shared by Syntax, Syntax Canvas, the CLI and the MCP.",
+  "description": "The Syntax course core: the course document, its checker, the checked edits, the store, the view registry and the question parts. Shared by Syntax, Syntax Canvas, the CLI and the MCP.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" }
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./parts": {
+      "types": "./dist/parts/index.d.ts",
+      "import": "./dist/parts/index.js"
+    },
+    "./work": {
+      "types": "./dist/work/index.d.ts",
+      "import": "./dist/work/index.js"
+    },
+    "./parts/*": {
+      "types": "./dist/parts/*.d.ts",
+      "import": "./dist/parts/*.js"
+    }
   },
-  "bin": { "syntax-course": "./dist/cli.js" },
-  "files": ["dist", "README.md"],
+  "bin": {
+    "syntax-course": "./dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "vitest run",
@@ -17,6 +37,7 @@
     "prepare": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@cortex-js/compute-engine": "0.212.0",
     "zod": "^4.1.0"
   },
   "devDependencies": {

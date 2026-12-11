@@ -3,6 +3,7 @@
 //
 //   syntax-course new <id> "<Name>"          print a new course with one text lesson
 //   syntax-course check <file>               list every problem, exit 1 if there are any
+//   syntax-course work <file>                work out every keypad and tiles page, write the file back
 //   syntax-course apply <file> <ops.json>    apply operations, write the file back, print the undo
 //   syntax-course ops                        list the operations and their arguments
 //   syntax-course schema                     print the course format as JSON Schema
@@ -10,15 +11,16 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { checkCourse } from './check.js'
 import { newCourse, type CourseDoc } from './doc.js'
-import { builtInKinds } from './kinds.js'
+import { courseKinds } from './parts/index.js'
 import { applyOps, listOps, type OpCall } from './ops.js'
 import { courseJsonSchema, kindReference } from './schema.js'
 import { upgradeCourse } from './upgrade.js'
 
-const kinds = builtInKinds()
+const kinds = courseKinds()
 const USAGE = `Usage:
   syntax-course new <id> "<Name>"
   syntax-course check <file>
+  syntax-course work <file>
   syntax-course apply <file> <ops.json>
   syntax-course ops | schema | kinds`
 
@@ -63,12 +65,34 @@ switch (command) {
     for (const note of upgraded.notes) process.stdout.write(`  upgraded: ${note}\n`)
     const result = checkCourse(upgraded.input, kinds)
     if (result.ok) {
-      process.stdout.write(`${file}: no problems. ${result.course.lessons.length} lessons.\n`)
+      process.stdout.write(`${file}: no problems. ${result.course.lessons.length} ${result.course.lessons.length === 1 ? "lesson" : "lessons"}.\n`)
     } else {
       process.stdout.write(`${file}: ${result.problems.length} ${result.problems.length === 1 ? 'problem' : 'problems'}\n`)
       for (const problem of result.problems) process.stdout.write(`  ${problem.at}: ${problem.message}\n`)
       process.exit(1)
     }
+    break
+  }
+  case 'work': {
+    const [file] = args
+    if (!file) fail(`work needs a file.\n${USAGE}`)
+    // The maths library loads only for this command.
+    const { workCourse } = await import('./work/index.js')
+    const upgraded = upgradeCourse(readJson(file, 'course'))
+    const result = workCourse(upgraded.input)
+    if (result.problems.length > 0) {
+      process.stdout.write(`${file}: ${result.problems.length} ${result.problems.length === 1 ? 'question needs' : 'questions need'} changing before ${result.problems.length === 1 ? 'it' : 'they'} can be worked out\n`)
+      for (const problem of result.problems) process.stdout.write(`  ${problem.at}: ${problem.message}\n`)
+      process.exit(1)
+    }
+    const checked = checkCourse(result.course, kinds)
+    if (!checked.ok) {
+      process.stdout.write(`${file}: worked out, but ${checked.problems.length} ${checked.problems.length === 1 ? 'problem remains' : 'problems remain'}\n`)
+      for (const problem of checked.problems) process.stdout.write(`  ${problem.at}: ${problem.message}\n`)
+      process.exit(1)
+    }
+    writeFileSync(file, `${JSON.stringify(checked.course, null, 2)}\n`)
+    process.stdout.write(`${file}: worked out ${result.worked} ${result.worked === 1 ? 'question' : 'questions'}. No problems.\n`)
     break
   }
   case 'apply': {
