@@ -18,12 +18,14 @@ An author never types the answer to a keypad or tiles question. They write the m
 ## The CLI
 
 ```sh
-npx syntax-course new slope "Slope of a Line" > slope.json
-npx syntax-course check slope.json
-npx syntax-course work slope.json               # work out every keypad and tiles page
-npx syntax-course apply slope.json edits.json   # a JSON list of {"op", "args"}
+npx syntax-course new slope "Slope of a Line" > slope.syntax
+npx syntax-course check slope.syntax
+npx syntax-course work slope.syntax               # work out every keypad and tiles page
+npx syntax-course apply slope.syntax edits.json   # a JSON list of {"op", "args"}
 npx syntax-course ops | schema | kinds
 ```
+
+A course file is named `<course-id>.syntax`: the course document as JSON. Syntax's Add from a file offers `.syntax` first and still opens `.syntaxcourse` and `.json`.
 
 `check` and `apply` also open Syntax's first export format, and say what they upgraded.
 

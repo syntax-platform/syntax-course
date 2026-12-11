@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // syntax-course: the course core from a terminal. The same commands become the MCP's tools later.
 //
-//   syntax-course new <id> "<Name>"          print a new course with one text lesson
+//   syntax-course new <id> "<Name>"          print a new course with one text lesson (save it as <id>.syntax)
 //   syntax-course check <file>               list every problem, exit 1 if there are any
 //   syntax-course work <file>                work out every keypad and tiles page, write the file back
 //   syntax-course apply <file> <ops.json>    apply operations, write the file back, print the undo
